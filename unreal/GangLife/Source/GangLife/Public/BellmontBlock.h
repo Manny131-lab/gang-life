@@ -16,7 +16,7 @@ class UStaticMeshComponent;
 /**
  * The first Bellmont block, built in code as a blockout: Bellmont Ave, 1180 Bellmont Ave and its stoop,
  * Haddad Market on the corner, and the Bellmont Houses courtyard. Sky, sun, fog and Lumen lighting
- * come with it. The crew standing in the courtyard are the engine's real Bellmont members.
+ * come with it. Rook Street's block is at the east end of the avenue. People are placed by AStreetDirector.
  * Final art (Megascans, MetaHumans) replaces the boxes piece by piece; positions stay.
  */
 UCLASS()
@@ -30,7 +30,6 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
-	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
 	void Build();
@@ -40,8 +39,7 @@ private:
 	void Lamp(const FVector& Base);
 	void Rowhouse(float X, float Width, float Height, const FLinearColor& Brick, bool bHome);
 
-	UFUNCTION() void OnLifeReady(bool bOk, const FString& Error);
-	void PlaceCrew();
+	void BuildRookStreet();
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> Root;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UDirectionalLightComponent> Sun;
@@ -54,5 +52,4 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMesh> CylinderMesh;
 	UPROPERTY() TObjectPtr<UStaticMesh> SphereMesh;
 	UPROPERTY() TObjectPtr<UMaterialInterface> BaseMaterial;
-	UPROPERTY() TArray<TObjectPtr<USceneComponent>> CrewParts;
 };

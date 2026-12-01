@@ -7,6 +7,7 @@
 #include "GangLifeCharacter.h"
 #include "GangLifeEngineSubsystem.h"
 #include "GangLifeHUD.h"
+#include "StreetDirector.h"
 #include "Misc/DateTime.h"
 
 AGangLifeGameMode::AGangLifeGameMode()
@@ -22,6 +23,7 @@ void AGangLifeGameMode::InitGame(const FString& MapName, const FString& Options,
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	World->SpawnActor<ABellmontBlock>(ABellmontBlock::StaticClass(), FTransform::Identity, Params);
+	World->SpawnActor<AStreetDirector>(AStreetDirector::StaticClass(), FTransform::Identity, Params);
 	// in the Bellmont Houses courtyard, facing the avenue
 	Start = World->SpawnActor<APlayerStart>(APlayerStart::StaticClass(), FTransform(FRotator(0.f, 90.f, 0.f), ABellmontBlock::PlayerStartLocation()), Params);
 }

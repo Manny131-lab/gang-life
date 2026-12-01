@@ -94,20 +94,7 @@ void ABellmontBlock::BeginPlay()
 {
 	Super::BeginPlay();
 	Build();
-	if (UGangLifeEngineSubsystem* Engine = GetGameInstance()->GetSubsystem<UGangLifeEngineSubsystem>())
-	{
-		Engine->OnLifeReady.AddDynamic(this, &ABellmontBlock::OnLifeReady);
-		if (Engine->HasLife()) PlaceCrew();
-	}
-}
-
-void ABellmontBlock::EndPlay(const EEndPlayReason::Type Reason)
-{
-	if (UGameInstance* GI = GetGameInstance())
-	{
-		if (UGangLifeEngineSubsystem* Engine = GI->GetSubsystem<UGangLifeEngineSubsystem>()) Engine->OnLifeReady.RemoveDynamic(this, &ABellmontBlock::OnLifeReady);
-	}
-	Super::EndPlay(Reason);
+	BuildRookStreet();
 }
 
 UStaticMeshComponent* ABellmontBlock::Shape(UStaticMesh* Mesh, const FVector& Center, const FVector& Scale, const FLinearColor& Color)
@@ -320,56 +307,33 @@ void ABellmontBlock::Build()
 	Label(TEXT("Bellmont Ave"), FVector(CrossX - RoadHalf - 80.f, RoadHalf + 76.f, 330.f), -90.f, FColor::White, 22.f);
 }
 
-void ABellmontBlock::OnLifeReady(bool bOk, const FString& Error)
+void ABellmontBlock::BuildRookStreet()
 {
-	if (bOk) PlaceCrew();
-}
-
-void ABellmontBlock::PlaceCrew()
-{
-	for (USceneComponent* C : CrewParts) if (C) C->DestroyComponent();
-	CrewParts.Reset();
-
-	UGangLifeEngineSubsystem* Engine = GetGameInstance()->GetSubsystem<UGangLifeEngineSubsystem>();
-	if (!Engine) return;
-	TSharedPtr<FJsonObject> R;
-	TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Engine->Call(TEXT("crewMembers"), TEXT("{\"org\":\"bellmont\"}")));
-	if (!FJsonSerializer::Deserialize(Reader, R) || !R.IsValid()) return;
-	const TArray<TSharedPtr<FJsonValue>>* People = nullptr;
-	if (!R->TryGetArrayField(TEXT("people"), People)) return;
-
-	struct FMember { FString Name; int32 Rank; };
-	TArray<FMember> Crew;
-	for (const TSharedPtr<FJsonValue>& V : *People)
+	// Rook Street's block: the east end of Bellmont Ave, about 250 m from the Houses. Darker, rougher.
+	const FLinearColor Bricks[] = {
+		FLinearColor(0.16f, 0.07f, 0.05f), FLinearColor(0.12f, 0.10f, 0.09f), FLinearColor(0.20f, 0.09f, 0.07f), FLinearColor(0.10f, 0.08f, 0.08f) };
+	int32 I = 0;
+	for (float X = 21800.f; X <= 28400.f; X += 600.f, ++I)
 	{
-		const TSharedPtr<FJsonObject>* P = nullptr;
-		if (!V->TryGetObject(P) || !P) continue;
-		FMember M;
-		(*P)->TryGetStringField(TEXT("name"), M.Name);
-		(*P)->TryGetNumberField(TEXT("rank"), M.Rank);
-		Crew.Add(M);
+		Rowhouse(X, 600.f, 900.f + ((I * 29) % 3) * 160.f, Bricks[I % 4], false);
+		// boarded windows here and there
+		if (I % 3 == 1) Box(FVector(X + 130.f, Layout::WalkOuter - 9.f, 380.f), FVector(120.f, 8.f, 180.f), FLinearColor(0.22f, 0.16f, 0.09f));
 	}
-	Crew.Sort([](const FMember& A, const FMember& B) { return A.Rank > B.Rank; });
-
-	// standing in a loose half circle in the courtyard, facing the gate
-	const int32 N = FMath::Min(Crew.Num(), 6);
-	const FLinearColor Clothes[] = { FLinearColor(0.03f, 0.03f, 0.04f), FLinearColor(0.2f, 0.08f, 0.3f), FLinearColor(0.12f, 0.12f, 0.13f), FLinearColor(0.25f, 0.22f, 0.18f) };
-	for (int32 K = 0; K < N; ++K)
+	// the corner they hold: a burnt-out car and a crate stack
+	Box(FVector(24300.f, Layout::RoadHalf - 200.f, 70.f), FVector(420.f, 180.f, 110.f), FLinearColor(0.06f, 0.05f, 0.05f));
+	Box(FVector(24250.f, Layout::RoadHalf - 200.f, 150.f), FVector(220.f, 160.f, 60.f), FLinearColor(0.05f, 0.04f, 0.04f));
+	Box(FVector(25900.f, Layout::RoadHalf + 160.f, 50.f), FVector(90.f, 90.f, 100.f), FLinearColor(0.25f, 0.17f, 0.08f));
+	Box(FVector(25900.f, Layout::RoadHalf + 160.f, 140.f), FVector(80.f, 80.f, 80.f), FLinearColor(0.22f, 0.15f, 0.07f));
+	// a red sign so you know whose block it is
+	Shape(CylinderMesh, FVector(23200.f, Layout::RoadHalf + 80.f, 160.f), FVector(0.07f, 0.07f, 3.2f), Palette::Metal);
+	Box(FVector(23200.f, Layout::RoadHalf + 80.f, 330.f), FVector(200.f, 4.f, 40.f), FLinearColor(0.35f, 0.02f, 0.03f));
+	Label(TEXT("Rook St"), FVector(23200.f, Layout::RoadHalf + 76.f, 330.f), -90.f, FColor::White, 24.f);
+	Label(TEXT("ROOK STREET"), FVector(25000.f, Layout::WalkOuter - 16.f, 700.f), -90.f, FColor(255, 77, 94), 90.f);
+	// south side across from it: a lot behind a fence
+	Box(FVector(25000.f, -Layout::WalkOuter - 1500.f, 1.f), FVector(7000.f, 3000.f, 2.f), FLinearColor(0.12f, 0.11f, 0.09f));
+	Box(FVector(25000.f, -Layout::WalkOuter - 60.f, 110.f), FVector(7000.f, 6.f, 220.f), Palette::Metal);
+	for (float X = 18000.f; X < 30000.f; X += 2400.f)
 	{
-		const float A = FMath::DegreesToRadians(-150.f + K * (120.f / FMath::Max(1, N - 1)));
-		const FVector At(FMath::Cos(A) * 520.f, -2700.f + FMath::Sin(A) * 420.f, 0.f);
-		CrewParts.Add(Shape(CylinderMesh, At + FVector(0, 0, 74.f), FVector(0.42f, 0.34f, 1.45f), Clothes[K % 4]));
-		CrewParts.Add(Shape(SphereMesh, At + FVector(0, 0, 163.f), FVector(0.24f), FLinearColor(0.23f, 0.13f, 0.08f)));
-		UTextRenderComponent* T = NewObject<UTextRenderComponent>(this);
-		T->SetupAttachment(Root);
-		T->SetRelativeLocation(At + FVector(0, 0, 205.f));
-		T->SetRelativeRotation(FRotator(0.f, 90.f, 0.f));
-		T->SetText(FText::FromString(FString::Printf(TEXT("%s - rank %d"), *Crew[K].Name, Crew[K].Rank)));
-		T->SetTextRenderColor(FColor(220, 200, 255));
-		T->SetWorldSize(18.f);
-		T->SetHorizontalAlignment(EHTA_Center);
-		T->RegisterComponent();
-		AddInstanceComponent(T);
-		CrewParts.Add(T);
+		Lamp(FVector(X, Layout::RoadHalf + 60.f, 15.f));
 	}
 }

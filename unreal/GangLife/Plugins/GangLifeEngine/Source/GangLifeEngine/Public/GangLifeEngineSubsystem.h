@@ -76,6 +76,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Gang Life")
 	bool ReportStreetEvent(const FString& Event, const FString& DataJson, FString& OutMessage);
 
+	/** Any engine change by host method name (runItem, choose, carry...). Refreshes the HUD when it goes through. */
+	UFUNCTION(BlueprintCallable, Category = "Gang Life")
+	bool RunChange(const FString& Method, const FString& ArgsJson, FString& OutMessage);
+
 	UFUNCTION(BlueprintCallable, Category = "Gang Life")
 	bool SaveLife(const FString& Slot);
 

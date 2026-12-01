@@ -261,6 +261,12 @@ bool UGangLifeEngineSubsystem::AdvanceWeek(FString& OutMessage)
 	return HandleChange(Call(TEXT("advanceWeek"), TEXT("{}")), OutMessage);
 }
 
+bool UGangLifeEngineSubsystem::RunChange(const FString& Method, const FString& ArgsJson, FString& OutMessage)
+{
+	if (!bHasLife || bBusy) { OutMessage = TEXT("No life is running yet."); return false; }
+	return HandleChange(Call(Method, ArgsJson), OutMessage);
+}
+
 bool UGangLifeEngineSubsystem::ReportStreetEvent(const FString& Event, const FString& DataJson, FString& OutMessage)
 {
 	if (!bHasLife || bBusy) { OutMessage = TEXT("No life is running yet."); return false; }
