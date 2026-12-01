@@ -65,5 +65,20 @@ const text = E.save(s);
 const back = E.load(text);
 ok(back.age === s.age && back.cases.length === s.cases.length && back.gang.org === s.gang.org, `save and load round-trip (${(text.length / 1024).toFixed(0)} KB)`);
 
+// the text-only host Unreal uses: same engine, JSON in and out
+require('./host.js');
+const H = globalThis.GangLifeHost;
+const call = (m, a) => JSON.parse(H.call(m, a === undefined ? '' : JSON.stringify(a)));
+ok(call('hud').error && call('hud').error.code === 'no_life', 'host refuses before a life exists');
+ok(call('load', { save: text }).ok, 'host loads a save');
+const hud = call('hud');
+ok(hud.name === s.name && hud.age === s.age && hud.org === (s.gang.org || null) && typeof hud.cash === 'number', `host HUD reads the engine (${hud.name}, ${hud.age}, ${hud.orgName})`);
+const wk = call('advanceWeek');
+ok(wk.ok || (wk.error && wk.error.code === 'not_allowed'), `host advances a week (${wk.ok ? 'ok' : wk.error.message})`);
+const ev = call('street', { event: 'fight', data: { org: 'rook', spot: 'Rook Street block', knocked: 1 } });
+ok(ev.ok && /Rook Street/.test(ev.text), `host passes street events to the engine: "${(ev.text || '').slice(0, 60)}"`);
+ok(call('nope').error.code === 'invalid', 'host rejects unknown methods');
+ok(call('crewMembers', { org: 'bellmont' }).people.length > 0, 'host lists the real Bellmont crew');
+
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED');
 process.exit(fails ? 1 : 0);

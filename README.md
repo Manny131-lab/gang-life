@@ -14,6 +14,8 @@ do in it back to the engine.
 | `build.py` | Builds `dist/gang-life-world.html`: V0.9 + bridge + street layer in one page |
 | `engine/` | The V0.9 engine with no browser and no UI, plus one API (`api.js`) for Unreal, Node and the web |
 | `engine/test.js` | Headless engine tests |
+| `engine/host.js` | Text-only bridge to the engine (JSON in, JSON out) used by Unreal |
+| `unreal/GangLife/` | The Unreal Engine 5.8 project (C++), see `UNREAL_PLAN.md` |
 | `UNREAL_PLAN.md` | The plan for the Unreal Engine 5 version |
 
 ## Build and test

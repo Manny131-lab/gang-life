@@ -1,0 +1,14 @@
+# Unreal build output and caches
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+*.xcworkspace
+*.xcodeproj
+*.sln
+.vs/
+.idea/
+# QuickJS library is built on each machine (see the plugin's ThirdParty/quickjs/README.md)
+Plugins/GangLifeEngine/Source/ThirdParty/quickjs/lib/

@@ -1,0 +1,12 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1",
+	"FriendlyName": "Gang Life Engine",
+	"Description": "Runs the V0.9 Gang Life engine (JavaScript) inside Unreal through QuickJS. The engine decides every consequence; Unreal reports street events to it.",
+	"Category": "Gang Life",
+	"CanContainContent": false,
+	"Modules": [
+		{ "Name": "GangLifeEngine", "Type": "Runtime", "LoadingPhase": "Default" }
+	]
+}

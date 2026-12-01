@@ -1,0 +1,13 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Category": "",
+	"Description": "Gang Life: Harlow in first person. The V0.9 engine decides every consequence.",
+	"Modules": [
+		{ "Name": "GangLife", "Type": "Runtime", "LoadingPhase": "Default", "AdditionalDependencies": [ "Engine" ] }
+	],
+	"Plugins": [
+		{ "Name": "GangLifeEngine", "Enabled": true },
+		{ "Name": "EnhancedInput", "Enabled": true }
+	]
+}
