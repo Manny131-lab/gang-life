@@ -47,8 +47,8 @@ AStreetDirector* AStreetDirector::Get(const UObject* WorldContext)
 {
 	UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
 	if (!World) return nullptr;
-	for (TActorIterator<AStreetDirector> It(World); It; ++It) return *It;
-	return nullptr;
+	TActorIterator<AStreetDirector> It(World);
+	return It ? *It : nullptr;
 }
 
 UGangLifeEngineSubsystem* AStreetDirector::Engine() const
