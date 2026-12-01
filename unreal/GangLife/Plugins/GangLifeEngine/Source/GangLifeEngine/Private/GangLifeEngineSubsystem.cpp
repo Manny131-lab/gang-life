@@ -62,7 +62,7 @@ namespace
 		return Msg;
 	}
 
-	FString MakeError(const FString& Code, const FString& Message)
+	FString MakeErrorJson(const FString& Code, const FString& Message)
 	{
 		FString Out;
 		TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Out);
@@ -164,7 +164,7 @@ bool UGangLifeEngineSubsystem::EvalFile(const FString& Path, FString& OutError)
 FString UGangLifeEngineSubsystem::CallLocked(const FString& Method, const FString& ArgsJson)
 {
 	FScopeLock Lock(&EngineLock);
-	if (!Context) return MakeError(TEXT("not_booted"), TEXT("The engine is not running."));
+	if (!Context) return MakeErrorJson(TEXT("not_booted"), TEXT("The engine is not running."));
 	JS_UpdateStackTop(Runtime);
 
 	JSValue Global = JS_GetGlobalObject(Context);
@@ -175,7 +175,7 @@ FString UGangLifeEngineSubsystem::CallLocked(const FString& Method, const FStrin
 	JSValue Args[2] = { JS_NewStringLen(Context, M.Get(), M.Length()), JS_NewStringLen(Context, A.Get(), A.Length()) };
 	JSValue Result = JS_Call(Context, Fn, Host, 2, Args);
 
-	FString Out = JS_IsException(Result) ? MakeError(TEXT("exception"), TakeException(Context)) : JsValueToString(Context, Result);
+	FString Out = JS_IsException(Result) ? MakeErrorJson(TEXT("exception"), TakeException(Context)) : JsValueToString(Context, Result);
 	JS_FreeValue(Context, Result);
 	JS_FreeValue(Context, Args[0]);
 	JS_FreeValue(Context, Args[1]);
@@ -192,7 +192,7 @@ FString UGangLifeEngineSubsystem::CallOnEngineThread(const FString& Method, cons
 
 FString UGangLifeEngineSubsystem::Call(const FString& Method, const FString& ArgsJson)
 {
-	if (!bBooted) return MakeError(TEXT("not_booted"), LastError);
+	if (!bBooted) return MakeErrorJson(TEXT("not_booted"), LastError);
 	return CallOnEngineThread(Method, ArgsJson.IsEmpty() ? TEXT("{}") : ArgsJson);
 }
 
@@ -280,7 +280,7 @@ void UGangLifeEngineSubsystem::RefreshHud()
 	if (!bHasLife) return;
 	TSharedPtr<FJsonObject> H = ParseObject(Call(TEXT("hud"), TEXT("{}")));
 	if (!H.IsValid() || H->HasField(TEXT("error"))) return;
-	FGangLifeHud N;
+	FGangLifeStatus N;
 	H->TryGetStringField(TEXT("name"), N.Name);
 	H->TryGetNumberField(TEXT("age"), N.Age);
 	H->TryGetBoolField(TEXT("alive"), N.bAlive);

@@ -12,7 +12,7 @@ struct JSContext;
 
 /** What the HUD shows. Every value comes from the engine. */
 USTRUCT(BlueprintType)
-struct GANGLIFEENGINE_API FGangLifeHud
+struct GANGLIFEENGINE_API FGangLifeStatus
 {
 	GENERATED_BODY()
 
@@ -85,7 +85,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Gang Life") bool IsBooted() const { return bBooted; }
 	UFUNCTION(BlueprintPure, Category = "Gang Life") bool IsBusy() const { return bBusy; }
 	UFUNCTION(BlueprintPure, Category = "Gang Life") bool HasLife() const { return bHasLife; }
-	UFUNCTION(BlueprintPure, Category = "Gang Life") FGangLifeHud GetHud() const { return Hud; }
+	UFUNCTION(BlueprintPure, Category = "Gang Life") FGangLifeStatus GetHud() const { return Hud; }
 	UFUNCTION(BlueprintPure, Category = "Gang Life") FString GetLastError() const { return LastError; }
 	UFUNCTION(BlueprintPure, Category = "Gang Life") FString GetEngineVersion() const { return EngineVersion; }
 
@@ -112,7 +112,7 @@ private:
 	bool bBooted = false;
 	bool bHasLife = false;
 	std::atomic<bool> bBusy{ false };
-	FGangLifeHud Hud;
+	FGangLifeStatus Hud;
 	FString LastError;
 	FString EngineVersion;
 };

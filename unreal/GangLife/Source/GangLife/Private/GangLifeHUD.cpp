@@ -56,7 +56,7 @@ void AGangLifeHUD::DrawHUD()
 		return;
 	}
 
-	const FGangLifeHud& H = Engine->GetHud();
+	const FGangLifeStatus& H = Engine->GetHud();
 	Line(FString::Printf(TEXT("%s, %d"), *H.Name, H.Age), X, Y, White, 1.4f);
 	Line(FString::Printf(TEXT("$%lld cash"), H.Cash), X, Y, Money, 1.15f);
 	Line(FString::Printf(TEXT("%s, week %d, %d"), *H.Month, H.Week, H.Year), X, Y, Dim);
