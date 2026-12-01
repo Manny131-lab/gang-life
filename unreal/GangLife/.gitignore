@@ -12,3 +12,4 @@ Plugins/*/Intermediate/
 .idea/
 # QuickJS library is built on each machine (see the plugin's ThirdParty/quickjs/README.md)
 Plugins/GangLifeEngine/Source/ThirdParty/quickjs/lib/
+Content/EngineJS/
